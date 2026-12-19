@@ -1,0 +1,975 @@
+title: Incus 7.8 has been released
+date: 2026/12/18 21:55
+origin: https://discuss.linuxcontainers.org/t/incus-7-8-has-been-released/27763
+content: |-
+  The Incus team is pleased to announce the release of Incus 7.8!
+
+  This is our last release of 2026 and a bit of a shorter development cycle due to the holidays. Though even with the shortened development time, we've still managed to fit in quite a few useful new features, a lot of performance improvements and a very large dose of security and bug fixes.
+
+  [![image|689x302](https://discuss.linuxcontainers.org/uploads/default/original/2X/2/230bf8a86ca7ed2eeaaf291410febdf31f1d6b07.png)](https://linuxcontainers.org/incus/try-it/)
+
+  As usual, you can try Incus for yourself online: https://linuxcontainers.org/incus/try-it/
+
+  Happy holidays!
+
+  # Upgrading clusters
+  This release includes a database schema change.
+
+  For clusters, this means that all servers must be updated to Incus 7.8 before the cluster becomes functional again. Servers that are updated first will wait for the remaining ones and the API will be unavailable until every server runs the new version, so all servers should be updated at once.
+
+  Before starting, make sure that every server shows up as online in `incus cluster list`. An update should **NOT** be attempted if any server is offline or otherwise unavailable, as the schema update can't complete without it and the cluster would then be left blocked.
+
+  # Security fixes
+  This release fixes 32 security issues.
+
+  The security work started last month kept going at the same pace, once again through a mix of results from Anthropic's OSS scanner and reports from a number of individual security researchers. To keep things manageable, the issues found by the scanner are grouped into one advisory per area, each of them covering a number of individual fixes.
+
+  We'd like to thank everyone who reported issues to us and strongly recommend that all users update as soon as possible.
+
+   - [CVE-2026-127164](https://github.com/canonical/lxd/security/advisories/GHSA-rc2q-6638-4368) (critical) - Default project profile updates are applied to instances of other projects without restricted project checks
+   - [GHSA-234r-wp98-35x8](https://github.com/lxc/incus/security/advisories/GHSA-234r-wp98-35x8) (critical) - OVN cross-project addresses, routes and peering
+   - [GHSA-66v4-3jhg-897x](https://github.com/lxc/incus/security/advisories/GHSA-66v4-3jhg-897x) (critical) - NIC devices and host networking
+   - [GHSA-9cjr-66cm-2h82](https://github.com/lxc/incus/security/advisories/GHSA-9cjr-66cm-2h82) (critical) - Host root or host files through disk devices, VM disks and ID maps
+   - [GHSA-9xfr-whgh-vrvr](https://github.com/lxc/incus/security/advisories/GHSA-9xfr-whgh-vrvr) (critical) - Authentication, certificates and authorization drivers
+   - [GHSA-mmmh-2pg6-8992](https://github.com/lxc/incus/security/advisories/GHSA-mmmh-2pg6-8992) (critical) - Host file access through storage import, migration and backup
+   - [GHSA-xhhv-92x4-p6r2](https://github.com/lxc/incus/security/advisories/GHSA-xhhv-92x4-p6r2) (critical) - Project restriction bypass
+   - [CVE-2026-135362](https://github.com/canonical/lxd/security/advisories/GHSA-g3v3-3jg9-gxh7) (high) - Fish completion command injection through remote image aliases
+   - [CVE-2026-135364](https://github.com/canonical/lxd/security/advisories/GHSA-9gmg-gmgj-437v) (high) - Fingerprint mismatch bypass in `incus remote add` for servers with a CA-valid certificate
+   - [CVE-2026-135366](https://github.com/canonical/lxd/security/advisories/GHSA-294g-rpgw-rff8) (high) - PowerShell completion command injection through remote image aliases
+   - [CVE-2026-135371](https://github.com/canonical/lxd/security/advisories/GHSA-56hv-f7cx-cvpm) (high) - `incus-migrate` sends a certificate trust token after server certificate rotation
+   - [CVE-2026-153038](https://github.com/canonical/lxd/security/advisories/GHSA-cwgv-qhvr-87w4) (high) - Expired CRLs leave revoked client certificates trusted
+   - [GHSA-2x97-xcc3-q4gj](https://github.com/lxc/incus/security/advisories/GHSA-2x97-xcc3-q4gj) (high) - Cross-project and secret disclosure
+   - [GHSA-469m-f5qw-rx5q](https://github.com/lxc/incus/security/advisories/GHSA-469m-f5qw-rx5q) (high) - Privileged helpers, syscall interception and local users
+   - [GHSA-4pfg-3rf2-jc99](https://github.com/lxc/incus/security/advisories/GHSA-4pfg-3rf2-jc99) (high) - Project limits bypass
+   - [GHSA-9gwr-j6qf-2wc8](https://github.com/lxc/incus/security/advisories/GHSA-9gwr-j6qf-2wc8) (high) - Unauthenticated denial of service
+   - [GHSA-fvh3-qwvv-2wm6](https://github.com/lxc/incus/security/advisories/GHSA-fvh3-qwvv-2wm6) (high) - Path traversal through custom volume snapshot names on dir storage pools
+   - [GHSA-fwpx-m3q8-w5hg](https://github.com/lxc/incus/security/advisories/GHSA-fwpx-m3q8-w5hg) (high) - Cross-site request forgery through a browser's client certificate
+   - [GHSA-mqfx-vhgr-84q3](https://github.com/lxc/incus/security/advisories/GHSA-mqfx-vhgr-84q3) (high) - Daemon crash by restricted clients
+   - [GHSA-q3xj-2226-c9wr](https://github.com/lxc/incus/security/advisories/GHSA-q3xj-2226-c9wr) (high) - Custom storage volume access and deletion through instance backup import
+   - [GHSA-v565-cxcr-frh4](https://github.com/lxc/incus/security/advisories/GHSA-v565-cxcr-frh4) (high) - Custom storage volume deletion through a failed push mode migration
+   - [GHSA-xx56-r5vq-5cx4](https://github.com/lxc/incus/security/advisories/GHSA-xx56-r5vq-5cx4) (high) - Resource exhaustion and cross-project denial of service
+   - [CVE-2026-135370](https://github.com/canonical/lxd/security/advisories/GHSA-rh8m-46jq-v9cq) (medium) - A system-trusted CA certificate bypasses certificate pinning in the client
+   - [CVE-2026-153036](https://github.com/canonical/lxd/security/advisories/GHSA-f6v2-xxrg-97xv) (medium) - Container-triggered unbounded leak of host-root `setxattr` helpers
+   - [CVE-2026-153037](https://github.com/canonical/lxd/security/advisories/GHSA-jrvr-h32r-pqf6) (medium) - `sched_setscheduler` interception applies container PIDs in the host PID namespace
+   - [GHSA-2g8f-c4c7-2w87](https://github.com/lxc/incus/security/advisories/GHSA-2g8f-c4c7-2w87) (medium) - OVN ACL enforcement gaps
+   - [GHSA-67fq-gfhh-28qj](https://github.com/lxc/incus/security/advisories/GHSA-67fq-gfhh-28qj) (medium) - Sessions and operations surviving access revocation
+   - [GHSA-9m59-v4c5-g8vx](https://github.com/lxc/incus/security/advisories/GHSA-9m59-v4c5-g8vx) (medium) - Intercepted `mount.fuse` helper runs in the host's network, IPC, UTS and cgroup namespaces
+   - [GHSA-qhf5-vw86-j8pf](https://github.com/lxc/incus/security/advisories/GHSA-qhf5-vw86-j8pf) (medium) - Bridge firewall and ACL bypass
+   - [GHSA-wwq2-ffxf-865j](https://github.com/lxc/incus/security/advisories/GHSA-wwq2-ffxf-865j) (medium) - Privilege escalation inside the guest
+   - [GHSA-x2cc-vq3q-2h3f](https://github.com/lxc/incus/security/advisories/GHSA-x2cc-vq3q-2h3f) (medium) - Address conflict check bypass through NIC VLAN properties
+   - [GHSA-jwrv-m32g-6wv8](https://github.com/lxc/incus/security/advisories/GHSA-jwrv-m32g-6wv8) (low) - Empty-resource operations bypass operation-level authorization (cross-project operation read/wait/cancel)
+
+  # Behavior changes
+  A number of the security fixes come with changes that existing deployments may notice.
+
+   - Restricted projects without `restricted.networks.subnets` can no longer use any external address or route (OVN external routes, forwards, load balancers, external NIC addresses). Existing objects keep working, only new or changed configuration is refused.
+   - Network ACLs on OVN are now applied per direction. Egress rules are matched as traffic leaves a NIC and ingress rules as it arrives, so traffic between two NICs must pass both. The existing rules are re-applied on upgrade.
+   - On networks with ACLs, the default ACL action of a NIC must match the one of the network.
+   - Once a remote has a stored server certificate, the client only trusts that certificate, even if another one would be valid through the system CA store.
+   - In PKI mode, a revocation list which is outside of its validity period now causes all certificates issued by the CA to be rejected until it's replaced.
+   - `incus remote add` with a token always checks the server certificate against the token.
+   - Copying or publishing an instance, reading its NVRAM and attaching a custom volume now require `can_edit` on the instance or volume.
+   - Objects are limited to 1000 configuration keys and 1000 devices. Larger existing objects keep working but can't grow.
+   - Concurrent backup and export compression is limited to half of the CPUs on each server, further exports are queued.
+   - Routed and ipvlan NICs in restricted projects are limited to 256 addresses and routes per family.
+   - Virtual machines are limited to 16 dirty bitmaps per disk.
+   - `used_by` lists are now filtered down to what the caller is allowed to view.
+   - Bridged NICs can no longer use network ACLs or the `security.*_filtering` options on Open vSwitch bridges.
+   - `incus exec` now exits with `255` when it fails without a status from the command.
+
+  # New features
+  ## Managed routed networks
+  Incus now has a `routed` network type, acting as a set of presets for `routed` NICs.
+
+  The network defines the subnets, parent interface, VLAN, VRF and host routing tables, so the NICs only need to reference the network. Addresses are automatically assigned from `ipv4.subnets` and `ipv6.subnets` on first start, then kept across restarts and migrations.
+
+  Containers get their addresses and gateways configured directly by Incus. For virtual machines, the network now runs a small DHCP and DHCPv6 server per NIC, handing out the address as a `/32` or `/128` behind the host-side gateway, removing the need for manual or `cloud-init` based network configuration.
+
+      stgraber@vorash:~$ incus network create routed0 --type=routed ipv4.subnets=203.0.113.0/24 ipv6.subnets=2001:db8:1234::/64
+      Network routed0 created
+      stgraber@vorash:~$ incus launch images:alpine/edge c1 --network routed0
+      Launching c1
+      stgraber@vorash:~$ incus launch images:debian/13 v1 --vm --network routed0
+      Launching v1
+
+  Documentation: https://linuxcontainers.org/incus/docs/main/reference/network_routed/
+
+  ## AMD SEV-SNP
+  Virtual machines can now make use of AMD SEV-SNP (Secure Nested Paging) through the new `security.sev.policy.snp` instance option. This builds on the existing SEV and SEV-ES support and adds memory integrity protection on top of memory encryption.
+
+  Memory hotplug isn't available for SEV-SNP guests and all CPUs are defined at startup.
+
+      stgraber@vorash:~$ incus launch images:debian/13 v1 --vm -c security.sev=true -c security.sev.policy.snp=true
+
+  Documentation: https://linuxcontainers.org/incus/docs/main/reference/instance_options/
+
+  ## Access control for sensitive configuration keys
+  A new `can_view_sensitive` entitlement is available on instances and profiles.
+
+  Some configuration keys commonly hold secrets such as passwords or tokens, namely `cloud-init.*`, `environment.*`, `systemd.credential.*`, `systemd.credential-binary.*` and `user.*`. Those keys are now only returned to clients holding `can_view_sensitive` or `can_edit` on the instance or profile. For everyone else, they are dropped from the returned configuration and can't be matched through filters.
+
+  With OpenFGA, `can_view_sensitive` is granted to the `viewer` relation and above, so existing users keep their full view. A view without the sensitive keys can be granted by directly assigning `can_view`. Clients using TLS authentication are unaffected and scriptlet based authorization gets asked about the new entitlement.
+
+  Documentation: https://linuxcontainers.org/incus/docs/main/authorization/
+
+  ## Importing a backup as a copy
+  Importing an instance backup now keeps the identity of the exported instance and so is refused when that instance still exists.
+
+  A new `--copy` flag is available on `incus import` to instead handle it as a copy, resetting `volatile.uuid`, MAC addresses and other volatile keys and triggering the `copy` templates.
+
+      stgraber@vorash:~$ incus export c1 c1.tar.gz
+      stgraber@vorash:~$ incus import c1.tar.gz c2 --copy
+
+  Documentation: https://linuxcontainers.org/incus/docs/main/howto/instances_backup/
+
+  ## Migration and network peering in restricted projects
+  Two new project options make it possible to selectively re-open features that are otherwise blocked in restricted projects.
+
+   - `restricted.migrations.servers` is the list of servers that `pull` and `push` mode migrations can connect to.
+   - `restricted.networks.peers` is the list of projects whose networks can be peered with those of the project. Peering within the project is always allowed.
+
+  Documentation: https://linuxcontainers.org/incus/docs/main/reference/projects/
+
+  ## Copying files between instances and volumes
+  New `incus file copy` and `incus storage volume file copy` commands transfer files and directories directly between two instances or two custom volumes, including across remotes and projects (`--target-project`). They support the same recursion, ownership and symbolic link handling flags as `pull` and `push`.
+
+      stgraber@vorash:~$ incus file copy c1/etc/hosts c2/etc/hosts
+      stgraber@vorash:~$ incus file copy -r c1/etc s-castiana:c3/root/c1-etc/
+
+  Documentation: https://linuxcontainers.org/incus/docs/main/howto/instances_access_files/
+
+  ## File information
+  New `incus file info` and `incus storage volume file info` commands show the type, size, mode, ownership and timestamps of a file or directory. As the command fails when the path doesn't exist, it's also a convenient way to check for the presence of a file.
+
+  Symbolic links aren't followed by default, their target is shown instead. The `-L` flag can be used to get details on the target.
+
+      stgraber@vorash:~$ incus file info c1/etc/hosts
+      Name: hosts
+      Type: file
+      Size: 122B
+      Mode: 0644
+      UID: 0
+      GID: 0
+      Accessed: 2026/12/18 16:30 EST
+      Modified: 2026/12/18 16:30 EST
+
+  Documentation: https://linuxcontainers.org/incus/docs/main/howto/instances_access_files/
+
+  ## Storage volume snapshot state
+  A new API endpoint returns the state of a custom volume snapshot, matching what was already available for the volumes themselves. For block volumes, this reports the actual size of the snapshot.
+
+  Alongside this, the usage of block volumes is now based on their actual size rather than their configured one.
+
+      stgraber@vorash:~$ incus query /1.0/storage-pools/default/volumes/custom/vol1/snapshots/snap0/state
+      {
+      	"usage": {
+      		"total": 0
+      	}
+      }
+
+  ## Loki tenant ID
+  A new `logging.NAME.target.tenant` server option sets the tenant ID (`X-Scope-OrgID` header) used when sending events to a multi-tenant Loki server.
+
+      stgraber@vorash:~$ incus config set logging.loki01.target.tenant=incus
+
+  Documentation: https://linuxcontainers.org/incus/docs/main/server_config/
+
+  ## ML-DSA certificates
+  Private keys only available in the PKCS#8 format are now supported, which allows for the use of post-quantum ML-DSA certificates when Incus is built with Go 1.27 or later.
+
+  Documentation: https://linuxcontainers.org/incus/docs/main/authentication/
+
+  ## Snapshots of running virtual machines without a pause
+  Snapshotting a running virtual machine no longer pauses it on any storage driver.
+
+  Virtual machines with a single disk on a driver with atomic block snapshots are now snapshotted directly. For those with multiple disks, writes are briefly redirected to temporary overlays so that all the disks are captured at the same point in time, then merged back in the background. This builds on the QCOW2 work from the previous release and extends it to the other storage drivers.
+
+  The temporary overlays used by snapshots and live migration are also now limited in size (20% of the disk and 80% of the free space) so they can't fill up the host. A live migration which exceeds the limit is aborted and the guest is paused as a last resort until the overlay is merged.
+
+  ## Discarding dirty bitmaps
+  A new `discard-bitmaps` repair action drops the dirty bitmaps saved for the disks of a stopped virtual machine, for the rare case where they prevent it from starting. The incremental backup state is lost in the process, so the next backup has to be a full one.
+
+      stgraber@vorash:~$ incus low-level repair v1 discard-bitmaps
+
+  ## IncusOS metrics
+  On IncusOS, `/1.0/metrics` already included the host metrics from `node-exporter`. It now also includes the metrics of IncusOS itself (`incusos_*`), so a metrics certificate is enough to monitor the whole system.
+
+  The internal and storage pool metrics are also now cached, noticeably reducing the cost of frequent scraping.
+
+  Documentation: https://linuxcontainers.org/incus/docs/main/metrics/
+
+  ## Image alias descriptions on upload
+  The `X-Incus-aliases` header used when uploading an image can now carry a description for each alias. The client uses this to preserve alias descriptions on image import and copy.
+
+  ## Line-based progress reporting
+  Setting `INCUS_PROGRESS=line` in the client's environment makes it print every progress update on its own line rather than rewriting the current one. This is useful when running the client from scripts or CI systems.
+
+      stgraber@vorash:~$ INCUS_PROGRESS=line incus export c1 c1.tar.gz
+      Exporting the backup: 32.34MB (32.33MB/s)
+      Exporting the backup: 72.54MB (36.26MB/s)
+      Exporting the backup: 105.76MB (35.24MB/s)
+      Exporting the backup: 139.68MB (34.88MB/s)
+      Backup exported successfully!
+
+  Documentation: https://linuxcontainers.org/incus/docs/main/environment/
+
+  ## Other improvements
+  This release also comes with a number of smaller improvements.
+
+   - Optimized `btrfs` and `zfs` backups are now streamed straight into the tarball rather than going through a temporary file.
+   - The power state of instances is now preserved when the host shuts down, so an instance stopping during the shutdown is still started on the next boot.
+   - Listing instances and networks, scheduled snapshots and the placement checks got faster on large systems thanks to batched database queries and new indexes.
+   - Virtual machines with local custom volumes marked as dependent can now be live migrated, while cluster healing skips instances relying on local custom volumes.
+   - Instances staying on an evacuated cluster member are now stopped last.
+   - OVN networks get baseline ACL rules on their uplink and only answer neighbor requests on the active chassis.
+   - The host interfaces left behind by an unclean stop are now cleaned up on instance start and delete.
+   - `incus storage volume nbd` and `incus low-level nbd` accept a unix socket path as their listen address.
+   - QCOW2 custom volumes can be grown while their instance is stopped.
+   - OCI image files are reused across image refreshes and `tini` is recognized as a container init.
+   - `pzstd` compressed files are now detected and file capabilities are preserved when unpacking `squashfs` images.
+   - PCI and SR-IOV device handling was reworked, avoiding needless driver unbind and rebind cycles and detecting devices that would lead to a non-viable IOMMU group.
+   - A new `/internal/debug/locks` endpoint lists the locks currently held by the daemon.
+
+  # Complete changelog
+  Here is a complete list of all changes in this release:
+
+  [details="Full commit list"]
+   - incusd/storage/zfs: Refuse to populate a pool never used by Incus
+   - tests: Check that recovery refuses an unused ZFS dataset
+   - Translated using Weblate (Portuguese)
+   - Translated using Weblate (Portuguese)
+   - incusd/networks: Don't take the create lock for cluster notifications
+   - incusd/storage_pools: Don't take the create lock for cluster notifications
+   - incusd/forkfile: Allow opening directories
+   - incusd/seccomp: Fix fstype guard in mount handler
+   - incusd/instance: Fix zero snapshot dates on migration
+   - incusd/instance/drivers: Treat pre-epoch snapshot expiry as unset
+   - incusd/storage/ceph: Bump rbd info timeout to 30s
+   - incusd: Only reset the NVRAM when security.secureboot is overridden
+   - incusd: Fix migration state connection error messages
+   - incusd/instance/qemu: Give the migration state connections their own timeout
+   - incusd/endpoints: Fix pprof old address lookup
+   - incusd/endpoints: Don't revert to an unset address
+   - incusd: Don't fail startup on metrics, storage buckets or debug listener errors
+   - incusd/endpoints: Don't serve the cluster and debug listeners twice
+   - incusd/endpoints: Cancel the listener retry when the address changes
+   - incus/webui: Keep the auth token when redirecting to /ui/
+   - incus: Support unix socket paths as NBD address
+   - incus: Share the NBD proxy logic
+   - i18n: Update translation templates
+   - incusd/instance/qemu: Merge left over migration snapshots at startup
+   - incusd/instance/qemu: Cancel left over migrations at startup
+   - incusd/instance/qemu: Stop left over NBD servers at startup
+   - incusd/instance/qemu: Merge left over snapshots in the background
+   - incusd/device/gpu: Allow the NVIDIA runtime devices on physical GPUs
+   - incusd/device/gpu: Allow the NVIDIA runtime devices on MIG GPUs
+   - incusd/storage/zfs: Fix volume deactivation during daemon shutdown
+   - incusd/instances: Don't report a forced stop when the instance shut down
+   - incusd: Don't authenticate a request twice
+   - incusd/auth/oidc: Trust the at+jwt type over at_hash
+   - incusd/project: Skip the target restriction check for internal callers
+   - incusd: Add forkfreeze
+   - incusd/storage: Hold filesystem freezes through forkfreeze
+   - incusd/device/disk: Remove dependent volume snapshots on failed add
+   - incusd/apparmor: Allow custom volumes for VMs when stacked
+   - incusd/instance/lxc: Add RedirectDiskWrites
+   - incusd/instance/qemu: Add RedirectDiskWrites
+   - incusd/instance: Add RedirectDiskWrites
+   - incusd/storage: Snapshot running VMs without pausing them
+   - client: Bound the TLS handshake
+   - incusd/operations: Read status and error under the lock
+   - Translated using Weblate (Portuguese)
+   - build(deps): bump KineticCafe/actions-dco from 4.0.0 to 4.0.1
+   - Translated using Weblate (Portuguese)
+   - incusd/instances: Don't import the host interface names
+   - incusd/device/nic_macvlan: Replace interface left over from unclean stop
+   - incusd/device/nic_macvlan: Remove interface left over from unclean stop on delete
+   - incusd/device: Add removeStaleHostInterface
+   - incusd/device/nic_bridged: Remove interface left over from unclean stop on delete
+   - incusd/device/nic_ovn: Remove interface left over from unclean stop on delete
+   - incusd/device/nic_p2p: Remove interface left over from unclean stop on delete
+   - incusd/device/nic_routed: Remove interface left over from unclean stop on delete
+   - tests: Make the guest API test images distinct
+   - incusd/instance/qemu: Record device addresses through one helper
+   - incusd/instance/qemu: Keep disks on their SCSI ids across stateful starts
+   - tests: Live migrate VMs after SCSI disk hotplug and unplug
+   - incusd/storage/linstor: Poll faster for clone and sync completion
+   - incusd/storage/linstor: Delay the diskless resource detach
+   - incusd/daemon: Flush delayed LINSTOR detaches on stop
+   - incusd/storage/drivers: Add read-only mount of filesystem volumes
+   - incusd/storage: Add MountInstanceReadOnly
+   - incusd/mirror: Add Hold and Release
+   - incusd/device/disk: Keep the existing ISO on live migration targets
+   - incusd/instance/qemu: Keep the config volume read-only on the target until hand-over
+   - incusd/storage/drivers: Add GetVolumeDiskSize to more drivers
+   - incusd/storage: Report the actual size of block volumes
+   - github: Install the dependencies of the security tests
+   - tests: Add the security test helpers
+   - tests: Extend the security regression tests
+   - tests: Run the new security regression tests
+   - incusd/db/cluster: Add GetProfilesByID
+   - incusd/db: Only load the profiles used by the instances
+   - incusd/db/cluster: Add GetInstancesByID
+   - incusd/db: Add InstanceListByID and GetLocalInstanceIDsWithConfig
+   - incusd/instance: Only load instances with a snapshot schedule
+   - incusd/instances: Don't load instances for basic filters
+   - incusd/db/cluster: Add missing indexes
+   - incusd/db: Stop using the storage_volumes_all view
+   - incusd/db/cluster: Drop the storage_volumes_all view
+   - tests: Don't expect a view in the database dump
+   - incusd/db: Load the config of all volumes of a pool at once
+   - api: Add storage_volume_snapshot_state extension
+   - incusd/storage/linstor: Don't report usage for snapshots
+   - incusd/storage/drivers: Support snapshots in GetVolumeDiskSize
+   - incusd/storage_volumes: Add snapshot state endpoint
+   - client: Add GetStoragePoolVolumeSnapshotState
+   - doc/rest-api: Refresh swagger YAML
+   - incusd/storage/linstor: Wait for the device to show up
+   - incus-user: Keep the user directory on early return
+   - tests: Check that incus-user keeps the key of a moved user
+   - incusd/seccomp: Don't collect the mount.fuse output
+   - incusd/forksyscall: Don't block when opening the setxattr target
+   - tests: Check setxattr interception on a FIFO
+   - incusd/firewall/nftables: Match the ICMP code without a type
+   - incusd/instance/qemu: Refuse boot state memory that isn't block aligned
+   - incusd/instance: Reload profiles when creating the instance
+   - incusd/device/disk: Generate the I/O limits once per container start
+   - tests: Check I/O limits on a non-root disk
+   - incusd/util: Bound the split of the authorization header
+   - incusd/auth/oidc: Bound the split of the authorization header
+   - incusd/storage/s3: Bound the parsing of the authorization header
+   - incusd/device: Keep neighbor proxy entries used by another NIC
+   - tests: Check that routed NICs sharing an address keep their neighbor proxy entry
+   - incusd/firewall/nftables: Only list chains when looking up chains
+   - incusd/storage: Accept generated bucket secret keys starting with + or /
+   - incusd/certificates: Only allow server certificates with cluster join tokens
+   - incusd/locking: Add List
+   - incusd/instance/operationlock: Add List
+   - incusd: Add /internal/debug/locks
+   - doc: Cover /internal/debug/locks
+   - tests: Cover /internal/debug/locks
+   - incusd/storage/drivers: Don't set mount properties on block-backed zfs backup volumes
+   - api: Add backup_import_copy extension
+   - client: Add Copy to InstanceBackupArgs
+   - incusd/db: Add GetInstanceWithUUID
+   - incusd/instances: Give imported instances a new identity with copy
+   - incus/import: Add --copy
+   - doc: Document incus import --copy
+   - incusd/storage/drivers: Regenerate filesystem UUIDs on zfs block-backed backup restore
+   - tests: Cover incus import --copy
+   - i18n: Update translation templates
+   - incusd/operations: Update the timestamp on status changes
+   - incusd/operations: Fix the recursive list in the API spec
+   - doc/rest-api: Refresh swagger YAML
+   - incusd/network/address-set: Ignore ACLs deleted during the usage scan
+   - incusd/storage/lvm: Restore shared mode on all shared volumes
+   - incusd/api_internal: Parse the resize hook size as decimal
+   - incusd/storage: Grow QCOW2 custom volumes of stopped instances
+   - incusd/storage: Only restore dependent volumes the snapshot had
+   - incusd/cluster: Start instances left stopped by a failed evacuation on restore
+   - internal/instance: Keep the RTC correction on copy
+   - incusd/project: Allow the RTC correction keys in restricted projects
+   - incusd/instances: Default cluster copies to the source architecture and root disk
+   - incusd/instance: Refuse snapshot changes during a pool move
+   - incusd/storage: Run scheduled volume snapshots on the member using the volume
+   - incusd/instance/drivers/qmp: Add BlockNodeChildren
+   - incusd/instance/qemu: Keep persistent bitmaps writable under an overlay
+   - incusd/instance/qemu: Drop privileges on stateful starts too
+   - incusd/state: Add HostShutdownCtx
+   - incusd/daemon: Signal the host shutdown to the instances
+   - incusd/instance: Keep the power state on host shutdown
+   - incusd/instances: Don't restore the power state on shutdown
+   - shared/idmap: Speed up hard link tracking
+   - incusd/instances: Don't retry auto-starting instances that can't start
+   - doc: Add notes on address filtering and file operations
+   - incusd/apparmor/dnsmasq: Support dnsmasq being in /bin
+   - incusd/network/bridge: Pin explicit default MTU
+   - tests: Cover bridge MTU with larger external interface
+   - incusd/instance: Validate nvidia.driver.capabilities
+   - doc: Update metadata
+   - incusd/cluster: Stop instances staying on an evacuated member last
+   - doc/cluster: Document evacuation order of staying instances
+   - incusd/images: Reuse stored OCI image files
+   - incusd/network/ovn: Keep the port of a failed live migration enabled
+   - incusd/instance/qemu: Apply NUMA restrictions without CPU hotplug
+   - incusd/network/bridge: Restore the bridge's own default VLAN on start
+   - incusd/firewall: Filter spoofed source IPs at the device ingress
+   - doc/network: Mention NetworkManager in the firewalld instructions
+   - incusd/device/nic_bridged: Refuse ACLs on Open vSwitch bridges
+   - doc/network: Document the lack of NIC ACLs on Open vSwitch bridges
+   - incusd/storage: Bound unified image unpacks by the instance's root disk size
+   - shared/archive: Detect pzstd compressed files
+   - incus/image: Don't panic exporting images without an extension
+   - tests: Use a pzstd compressed image
+   - tests: Create a VM from an image larger than volume.size
+   - incusd/instance/qemu: Disable fw_cfg on non-UEFI platforms
+   - doc/network: Highlight the default ACL action
+   - incusd/network/ovn: Don't validate unchanged uplink addresses on existing networks
+   - incusd/os: Reuse the connections to IncusOS
+   - incusd/os: Don't log proxy errors when the client went away
+   - incusd/os: Add tests for the proxy error handler
+   - incusd/os: Don't send the Content-Type twice
+   - incusd/instancewriter: Add WriteFileFromStream
+   - incusd/storage: Stream optimized btrfs and ZFS backups
+   - doc/backup: Cover optimized tarballs on older servers
+   - incusd/request: Add forwarded unix root header
+   - incusd/cluster: Forward the unix root flag
+   - incusd: Load the forwarded unix root flag
+   - incusd/auth: Don't route requests from other cluster members
+   - incusd/cluster: Keep the original requestor on member requests
+   - incusd/response: Don't forward cluster user agents from clients
+   - doc/authorization: Mention cluster member requests
+   - incusd/storage: Don't clear qcow2 volumes that are fully written
+   - incusd/migration: Fail block writes once the connection failed
+   - Update gomod
+   - tests: Check data zeroed after a snapshot survives a move to qcow2
+   - doc/rest-api: Refresh swagger YAML
+   - incusd/storage/linstor: Use the controller free space cache
+   - incusd/metrics: Cache internal and storage pool metrics
+   - doc/metrics: Mention the storage pool usage cache
+   - incus: Disable backquote prefixes in autocompletion strings
+   - incusd/instance: Wait for ongoing snapshots before migrating
+   - incusd/instance_post: Wait for ongoing snapshots before a move
+   - Translated using Weblate (Portuguese)
+   - incus-user: Only allow disk paths from a home directory owned by the user
+   - tests: Cover incus-user with a home directory not owned by the user
+   - shared/tls: Support PKCS#8 only private keys
+   - doc/authentication: Mention ML-DSA certificates
+   - shared/archive: Preserve file capabilities on squashfs unpack
+   - api: Add image_import_alias_description extension
+   - incusd/images: Read alias descriptions from X-Incus-aliases
+   - client: Keep alias descriptions on image upload and copy
+   - doc/rest-api: Refresh swagger YAML
+   - tests: Cover alias descriptions on image upload
+   - incusd/device/disk: Allow migrating local dependent and following volumes
+   - incusd/cluster: Don't heal instances with local custom volumes
+   - incusd/device/disk: Look up custom volumes on the instance's member
+   - incusd/device/disk: Prefer the custom volume from the instance's member
+   - incusd/device/disk: Don't live migrate local filesystem volumes
+   - tests: Evacuate a VM with a local volume following it
+   - incusd/instance/qemu: Don't flush temporary overlays to disk
+   - incusd/instance/drivers/qmp: Add BlockSetWriteThreshold
+   - incusd/instance/qemu: Limit the size of temporary overlays
+   - incusd/device/disk: Don't copy instance snapshot expiry onto dependent volume snapshots
+   - incusd/storage: Don't prune snapshots of dependent volumes
+   - incusd/storage: Ignore missing dependent volume snapshots on instance snapshot delete
+   - tests: Cover dependent volume snapshot expiry
+   - incusd/storage: Don't treat an unchanged qcow2 size as a shrink
+   - Update gomod
+   - incusd/network/acl: Add OVN uplink baseline rules
+   - incusd/network/ovn: Only answer uplink neighbor requests on the active chassis
+   - incusd/patches: Apply OVN uplink baseline rules to existing networks
+   - internal/linux: Add a helper returning the init process of a PID namespace
+   - incusd/guestapi: Speed up the lookup of attached processes
+   - incusd/instance/lxc: Add tini to OCI PID1 list
+   - incusd: Wait for the daemon state before starting instances on retry
+   - incusd/sys: Set INCUS_DIR in the test OS
+   - lxc-to-incus: Don't create a container in the network config test
+   - Makefile: Allow running check as a normal user
+   - incusd/storage_volumes: Reject non-backup URLs before downloading them
+   - tests: Cover importing a volume from a non-backup URL
+   - incusd/metrics: Include IncusOS metrics
+   - incusd/metrics: Add tests for fetchRawMetrics
+   - doc/wordlist: Add IncusOS
+   - doc/metrics: Mention the IncusOS metrics
+   - incusd/auth/oidc: Accept the signing algorithms advertised by the issuer
+   - api: Add projects_restricted_migrations_servers extension
+   - incusd/project: Add restricted.migrations.servers
+   - incusd/project: Only accept bare operation URLs for restricted migrations
+   - doc: Update configs
+   - doc: Mention restricted.migrations.servers in transfer modes
+   - tests: Cover restricted.migrations.servers in push mode migration
+   - incus-agent: Fall back to / when the home directory doesn't exist
+   - incus-agent: Check the working directory before running a command
+   - api: Add projects_restricted_networks_peers extension
+   - incusd/project: Add restricted.networks.peers
+   - incusd/network/ovn: Restrict cross-project peering in restricted projects
+   - doc/network: Mention restricted.networks.peers
+   - doc: Update metadata
+   - incusd/device/tpm: Wait for the kernel to register the device
+   - incusd/util: Check the key usage of CA signed client certificates
+   - tests: Check that server certificates aren't valid PKI clients
+   - api: Add authorization_view_sensitive extension
+   - incusd/auth: Add can_view_sensitive to instances and profiles
+   - incusd/auth: Update generated OpenFGA model
+   - incusd/patches: Add auth_openfga_view_sensitive
+   - incusd: Only return sensitive config keys to those allowed to see them
+   - incusd: Require edit access on the source of a copy or publish
+   - incusd: Require edit access to attach a custom volume
+   - incusd: Require edit access to read the NVRAM of an instance
+   - incusd/profiles: Check access to volumes attached through a new profile
+   - doc/authorization: Cover sensitive configuration keys
+   - tests: Cover can_view_sensitive on instances
+   - tests: Run the authorization scriptlet test
+   - tests: Cover data access with view-only access
+   - tests: Cover volume access on profile creation
+   - incusd/instance/qemu: Don't report host side metrics while the agent reconnects
+   - incusd/instance/qemu: Report the effective CPU count of VMs
+   - incusd/instance/qemu: Add tests for the agent metrics wait
+   - tests: Check the effective CPU count of VMs in the metrics
+   - incusd/instance/qemu: Pause the guest for the final step of overlay merges
+   - incusd/storage/drivers: Add AtomicBlockSnapshots
+   - incusd/storage: Snapshot single-disk VMs without overlay or pause
+   - incusd/storage/s3: Refuse unsupported object sub-resources
+   - tests: Check unsupported S3 object sub-resources
+   - Translated using Weblate (Indonesian)
+   - Translated using Weblate (Indonesian)
+   - api: Add network_type_routed extension
+   - incusd/db: Add routed network type
+   - incusd/db: Look up NIC conflict candidates cluster-wide and by assigned address
+   - internal/instance: Add volatile NIC address keys
+   - incusd/network: Add routed network driver
+   - incusd/device/nictype: Handle routed networks
+   - incusd/ip: Support address flags
+   - incusd/apparmor: Allow per-instance dnsmasq logs
+   - incusd/device/nic_routed: Support managed routed networks
+   - incusd/device/nic_routed: Add DHCP for virtual machines
+   - doc: Add routed network type
+   - doc: Update configs
+   - tests: Add managed routed network tests
+   - incusd/device/nic_routed: Tighten address handling on managed networks
+   - incusd/network/routed: Report state without a parent
+   - doc/network_routed: Cover address replacement
+   - tests: Extend managed routed network tests
+   - incus/exec: Exit with 255 on failures without a command status
+   - tests: Check exec exit status on client failures
+   - doc: Document exec exit status
+   - incusd/instance/qemu: Always resume the guest after an overlay merge
+   - oss-scanner: List intended behavior in the threat model
+   - incusd/instance/qemu: Wake block job waits on job events
+   - incusd/storage: Don't fail snapshot unmount when in use
+   - incusd/storage/drivers: Keep the block device when shrinking btrfs
+   - incusd/network/ovn: Add WaitForDatapaths
+   - incusd/network/ovn: Check that northd created the datapaths
+   - tests: Check OVN network creation without northd
+   - incusd/network: Add snapshot based UsedBy
+   - incusd/networks: Batch load data when listing networks
+   - incusd/migration: Add diskChannels to the migration header
+   - incusd/migration: Update protobuf
+   - incusd/instance/lxc: Report filesystem metrics for quota based volumes
+   - incusd/firewall/nftables: Match the protocol of VLAN tagged frames
+   - tests: Update for nftables protocol matching
+   - api: Add logging_loki_tenant extension
+   - incusd/config: Add logging target tenant key
+   - incusd/logging: Send tenant ID to Loki
+   - doc: Update configs
+   - doc: Document updates of the lvmcluster locking daemons
+   - incusd/migration: Expose extra filesystem connections to the instance drivers
+   - incusd/instance/qemu: Sync dependent volumes before pausing the guest
+   - shared/cmd: Add line-by-line progress mode
+   - doc: Add INCUS_PROGRESS
+   - shared/archive: Handle unsquashfs without xattr filtering
+   - incusd/device: Detect devices leading to a non-viable IOMMU group
+   - incusd/device: Remove some hardcoded names
+   - incusd/device: Rewire PCI device processing
+   - incus: Add "file info"
+   - incus: Add "storage volume file info"
+   - doc: Cover "incus file info"
+   - tests: Add file info tests
+   - i18n: Update translation templates
+   - incus/storage_bucket: Respect quiet flag on export progress
+   - incusd/network/ovn: Clear ic-vxlan_mode=false on transit switches
+   - incusd/network/ovn: Clear ic-vxlan_mode from an event handler
+   - incusd/device: Avoid useless unbind/rebind dance
+   - incusd/device: Add VF driver affinity
+   - incusd/instance/qemu: Load unified firmware as a ROM
+   - incusd/instance/qemu: Skip the startup reset for SEV-ES guests
+   - api: Add amd_sev_snp extension
+   - internal/instance: Add security.sev.policy.snp
+   - internal/linux: Add KVMCheckExtension
+   - incusd/instance/qemu: Add AMD SEV-SNP support
+   - incusd/instance/qemu: Detect SEV and SEV-ES through KVM VM types
+   - incusd/instance/qemu: Cap the memory hotplug range with AMD SEV
+   - incusd/instance/qemu: Define all CPUs at startup for SEV-ES and SEV-SNP
+   - incusd/instance/qemu: Fully restart SEV-ES and SEV-SNP guests on reboot
+   - incusd/instance/qemu: Disable memory hotplug with AMD SEV-SNP
+   - doc: Update configs
+   - incusd/network/sriov: Guard against reusing unbound VFs
+   - Translated using Weblate (Portuguese)
+   - Translated using Weblate (French)
+   - incus/file: Generalize pull
+   - incus/file: Generalize push
+   - incus/file: Implement incus file copy
+   - test: Cleanup file tests and add incus file copy
+   - incus/storage_volume_file: Implement incus storage volume file copy
+   - test: Cleanup file tests and add incus storage volume file copy
+   - incus: Add more translation strings
+   - incus/file: Add --target-project
+   - incus: Fix the file copy handler
+   - incus/file: Refuse copying within an instance
+   - incus/storage_volume_file: Refuse copying within a volume
+   - tests: Extend file copy tests
+   - i18n: Update translation templates
+   - Translated using Weblate (Portuguese)
+   - incusd: Only open regular files in instance metadata handlers
+   - incusd/instances: Don't treat forwarded client migrations as cluster moves
+   - incusd/storage: Don't follow symlinks when sending block volume files
+   - incusd/db: Match the storage pool when loading volume and bucket backups
+   - incusd/instance: Only inherit operation locks held by the same API operation
+   - incusd/storage: Strip instance metadata through os.Root and past errors
+   - incusd: Refuse backup imports onto an existing instance
+   - incusd/storage/btrfs: Verify subvolume list entries
+   - incusd/storage/btrfs: Reach nested subvolumes through file descriptors
+   - incusd/storage/drivers: Validate snapshot names in btrfs and ZFS headers
+   - incusd/storage/btrfs: Only accept real subvolumes from received streams
+   - incusd/storage/btrfs: Reset owner and mode of received instance subvolumes
+   - incusd/storage/btrfs: Don't follow symlinks when setting received subvolumes read-only
+   - incusd/storage: Refuse snapshots of ISO volumes on migration
+   - incusd/instance: Validate snapshot devices on restore
+   - incusd/storage: Validate dependent volume device names on backup import
+   - incusd/storage: Only refresh dependent volumes owned by the instance
+   - incusd/storage/btrfs: Reject refresh responses naming subvolumes that weren't offered
+   - incusd/storage/quota: Set project IDs through descriptors opened within the tree
+   - incusd/device/disk: Don't let virtiofsd create device nodes
+   - incusd/device/disk: Build VM config drives in a new scratch directory
+   - incusd/device/disk: Translate ACLs and file capabilities on initial copy
+   - incusd/instance: Keep other users out of the devices directories
+   - incusd/instance/qemu: Use the opened file for dependent disk data files
+   - shared/idmap: Parse raw.idmap ranges as 32-bit IDs
+   - shared/idmap: Shift trees through pinned file descriptors
+   - incusd/device/disk: Apply restricted disk paths in the default project
+   - incusd/device/tpm: Prefix the swtpm PID file name
+   - incusd/instance/lxc: Only move the isolated ID map offset up
+   - incusd/instance: Leave the parent's paths alone on snapshot rename and creation
+   - incusd/instance/qemu: Never open a backing file for metadata images
+   - incusd: Use a per-request file in the run directory for VM screenshots
+   - incusd/instance: Keep the allocated ID map across a rebuild
+   - incusd/instance/lxc: Fail the start when no ID map can be allocated
+   - incusd: Check restricted volatile keys against the recorded instance config
+   - shared/idmap: Shift the root ID of file capabilities through the map
+   - incusd/device/disk: Compare the project when checking for a volume's only user
+   - incusd/device/disk: Map initial copy ownership on unmapped volumes
+   - incusd/instance/lxc: Check that the command socket is held by the LXC monitor
+   - incusd/dev_incus: Match the whole NSpid line when detecting the LXC monitor
+   - incusd/forknet: Confine the DHCP client files to the instance directory
+   - incusd/instance/lxc: Refuse names sharing a command socket with another container
+   - incusd/seccomp: Load intercepted bpf programs with reduced capabilities
+   - incusd/forkfile: Join the instance's network, IPC, UTS and cgroup namespaces
+   - incusd/forkproxy: Resolve the listen socket directory without following user symlinks
+   - incusd/forksyscall: Check the caller's own rights before emulating mknod, setxattr and mount
+   - incusd/forksyscall: Attach to the PID namespace first in FUSE mount emulation
+   - incusd/forksyscall: Run intercepted FUSE mounts with the caller's real IDs
+   - incusd/instance/qemu: Check the owner, binary and UUID argument when looking for QEMU
+   - incusd/seccomp: Keep the client socket open until its handlers are done
+   - incusd/storage/cephobject: Keep bucket key credentials off the radosgw-admin command line
+   - incusd: Track forkfile through a process record
+   - incusd/forkproxy: Accept every boolean spelling of proxy_protocol
+   - incusd/forkproxy: Listen on IPv4 only for the IPv4 wildcard address
+   - incusd/seccomp: Limit the mknod bind-mount fallback to callers able to mount
+   - incusd/seccomp: Only try out idmap shifting for allowed mounts
+   - incusd: Fail closed when the project can't be loaded for authorization
+   - incusd/certificates: Refuse self-service changes to certificates a trusted CA may vouch for
+   - incusd: Require access to the requested project when creating inherited resources
+   - incusd: Forward the operation wait secret as received
+   - incusd: Don't let certificates with a trust store entry inherit from a CA entry
+   - incusd/certificates: Serialize trusted certificate cache refreshes
+   - incusd/certificates: Refuse CA and CA-issued certificates from restricted requestors
+   - incusd: Stop reading request bodies from certificates that lost access
+   - incusd/auth/openfga: Use streamed object listing for the permission checker
+   - incusd/auth/openfga: Only honor network shares through the project they're shared with
+   - incusd/auth/scriptlet: Always expose the trust store entry of TLS clients
+   - incusd/auth/scriptlet: Only expose the client's own certificate as chain
+   - incusd/util: Pick the CA entry closest to the client certificate
+   - client: Only open http(s) OIDC verification URLs
+   - incusd: Apply authentication and authorization config triggers last
+   - incusd/auth/openfga: Re-send the tuples of failed batches one by one
+   - incusd/project: Bind instance update checks to the instance ID
+   - incusd/instance_post: Check the new name in both the current and target projects
+   - incusd/project: Re-check restrictions when recording instances and volumes
+   - incusd/profiles: Re-check project restrictions when recording a new profile
+   - incusd/storage_buckets: Check pool restrictions on bucket import
+   - incusd/storage_volumes: Refuse moving in-use volumes to another project
+   - incusd/device: Don't take the file type from the unix device mode
+   - incusd/device: Check and mount the same unix device source when nested
+   - incusd/instance/qemu: Tighten the checks on received boot states
+   - incusd/project: Refuse raw LINSTOR volume options in restricted projects
+   - incusd: Authorize dependent volumes on migration, copy and move
+   - incusd/storage: Check the config of dependent volumes received through migration
+   - incusd/instance: Hold the instance lock during a stateless cluster move
+   - incusd/instances_post: Reload and check the instance before updating its devices after a migration
+   - incusd/storage_volumes: Check access to the source volume on cross-member moves
+   - incusd/device: Fix the lookup of unix device paths on removal
+   - incusd/device: Check the instance still has the device on hotplug events
+   - incusd/device/unix_hotplug: Check all filters when selecting the device at start
+   - incusd/instance: Don't keep or accept stale runtime state on rebuild and image unpack
+   - incusd/instance/drivers: Skip the startup snapshot when the project blocks snapshots
+   - incusd/instance/qemu: Record a CD eject against the current devices
+   - incusd/instance/qemu: Count a VM in error state as running
+   - incusd/project: Keep unsafe volatile keys left out of instance updates
+   - incusd/project: Apply the default when a restriction is being unset
+   - incusd/project: Re-check project features when recording volumes and emptying projects
+   - incusd/project: Check the project is still empty when deleting it
+   - incusd/instance/lxc: Bound the wait for forkexec to attach
+   - incusd/instances_post: Keep the root disk pool on migration refresh
+   - incusd/forknet: Drop unsolicited DHCPv6 packets before parsing
+   - incusd/forknet: Only walk the default routes when installing ours
+   - incusd/profiles: Notify cluster members with the profile that got replaced
+   - incusd/profiles: Compare the expanded root disk pool of instances on update
+   - incusd/device/disk: Only store the changed volume config keys
+   - incusd/device/disk: Hold the initial copy to the volume quota
+   - incusd/instance/drivers: Don't skip an invalid root disk on restore
+   - incusd/instance/lxc: Restore the live limits when an update fails
+   - incusd/instance/drivers: Apply the root disk update last
+   - incusd/instance/qemu: Size memory hotplug from what's already plugged
+   - incusd/instance/qemu: Hotplug memory once nothing else can fail
+   - incusd/instance/qemu: Check the guest released the vCPUs when lowering limits.cpu
+   - incusd/instance/qemu: Limit the number and granularity of dirty bitmaps
+   - incusd/project: Apply pool disk limits to the upload space budget
+   - incusd/storage: Record custom volume changes before notifying instances
+   - incusd/storage: Serialize custom volume updates
+   - incusd/storage/drivers: Apply the volume size on optimized custom volume import
+   - shared/simplestreams: Bound the on-disk cache
+   - incusd/device/nic_bridged: Only use a valid bridge name for the dnsmasq files
+   - incusd/device/nic_bridged: Only re-attach the recorded veth or tap at startup
+   - incusd: Require the vrf of a routed NIC to be a VRF allowed in the project
+   - incusd/device/nic_sriov: Only select parent ports allowed in the project
+   - incusd/project: Apply restricted.networks.access to managed networks of the default project
+   - incusd/networks: Only show host interfaces through a project the user can view
+   - incusd/device/nic_bridged: Refuse MAC/IP filtering and ACLs on non-native bridges
+   - incusd/device/nic_bridged: Restore port isolation and VLANs when re-attaching at startup
+   - incusd/device/nic: Ignore detached NICs on stop
+   - incusd/device/nic: Refuse the local routing table as host table
+   - incusd/device/nic_routed: Keep the host routes of a NIC with vrf out of the main table
+   - incusd: Check listen addresses against the forwards of every network
+   - incusd/device/proxy: Clean up when the instance stops during device start
+   - incusd/network: Only touch the state directory for default project networks
+   - incusd/firewall/nftables: Keep network ACL and forwarding chains in place on re-setup
+   - incusd: Keep instance device names unique across projects
+   - incusd/firewall/nftables: Drop frames that bridged NIC ACLs can't classify
+   - incusd/firewall/nftables: Apply IPv6 filtering before accepting DHCPv6 and router solicitations
+   - incusd/firewall/nftables: Read NDP advertisement fields from the ICMPv6 header
+   - incusd/network/ovn: Check the instance project's restricted subnets for NIC external addresses and routes
+   - incusd/device/nic_ovn: Refuse unvalidated routes on networks from other projects in restricted projects
+   - incusd/network/ovn: Don't export BGP prefixes for isolated networks
+   - incusd/network/ovn: Validate what is on the logical router against a new uplink
+   - incusd/network: Size IPv4-mapped subnets as IPv4 when comparing subnets
+   - incusd/device/nic_ovn: Check for name and MAC conflicts on dynamically addressed NICs
+   - incusd/network/ovn: Refuse NIC addresses already held by another switch port
+   - incusd/network: Count forwards and load balancers of OVN child networks as in use on the parent's uplink
+   - incusd/network/ovn: Count static addresses of NICs on the uplink as external subnets in use
+   - incusd/network/ovn: Use the generated router MAC on the uplink port in restricted projects
+   - incusd/network/ovn: Disconnect the router from its uplink when moving to no uplink
+   - incusd/network/ovn: Drop uplink traffic using a network's own addresses as source
+   - incusd/network/ovn: Keep shared network SNAT addresses out of restricted projects' NIC external routes
+   - incusd/profiles: Validate changed OVN NICs of instances on other cluster members
+   - incusd/network/ovn: Only remove a NIC's own SNAT rule for its external address
+   - incusd/network/ovn: Keep external subnets and uplink addresses of different routers apart
+   - incusd/network/ovn: Refuse to join a transit switch created for other values
+   - incusd/network/ovn: Only check peer targets of the same project for being a child network
+   - incusd/network/ovn: Restore the target's pending peer when peer creation fails
+   - incusd/network/ovn: Delete logical router routes by prefix, port and next hop
+   - incusd/network/ovn: Scope load balancer health lookups to the backend's logical switch port
+   - incusd/device/nic_ovn: Only keep the DHCPv4 reservation if another NIC uses the same address
+   - incusd/network/ovn: Re-apply peer ACLs when the networks behind a peering change
+   - incusd/network/acl: Limit the OVN baseline DHCP and router solicitation rules to their destinations
+   - incusd/network/acl: Also match OVN egress rules on the sending port
+   - incusd/network/acl: Create referenced OVN port groups whenever rules get applied
+   - incusd/device/nic_ovn: Reject ACLs needing a peer of another network
+   - incusd/network/acl: Write parsed addresses and networks into OVN ACL matches
+   - incusd/network/acl: Match the whole ACL ID when selecting OVN port groups
+   - incusd/network/acl: Keep the log names of OVN NIC default rules within OVN's limit
+   - incusd/network: Treat peers named in egress ACL rules as in use
+   - incusd/network/ovn: Move running NICs to the matching ACL port groups on default action change
+   - incusd/network/ovn: Name the addresses column when removing from an address set
+   - incusd/patches: Re-apply the OVN ACL and baseline rules
+   - incusd/images: Require a full fingerprint from URL image sources
+   - incusd/db/images: Strip credentials from the image update source
+   - incusd/db/images: Scope the cached image source lookup to the project
+   - incusd: Check access to the base image before pre-filling a migrated instance
+   - incusd/storage/cephobject: Refuse buckets matching an existing radosgw user
+   - incusd/storage/truenas: Keep the API key out of the command line and errors
+   - incusd/storage: Verify the remote endpoint certificate on bucket export and import
+   - incusd: Only authenticate guest API connections as a running VM
+   - incusd/backup: Only prune expired backups on the member holding them
+   - incusd: Redact credentials from logged request URLs
+   - incusd/images: Take the record of an image shared with another project from its source
+   - incusd/images: Only match public images on partial fingerprints from callers who can't view the project
+   - incusd/instance_exec: Keep the environment out of the operation metadata
+   - incusd/storage_volumes: Create the cross-member copy operation in the request's project
+   - incusd/netutils: Only resolve peer interfaces that are in the host namespace
+   - incusd/device/tpm: Use the default mode for container TPM nodes
+   - incusd/instance/lxc: Create the OCI container's /etc through the rootfs root
+   - incusd/instance/drivers: Use the new name for the host paths on rename
+   - incusd/network/acl: Don't name the users of an ACL in update errors
+   - incusd/network/zone: Skip DHCP leases without a hostname
+   - incusd/storage: Stop forkfile when renaming a custom volume or snapshot
+   - incusd/storage_buckets_backup: Require can_edit to create or export bucket backups
+   - incusd/storage: Use a socket per offline NBD request
+   - incusd/network/zone: Refuse TSIG key names used by another zone
+   - incusd/instance/drivers: Don't send guest API events when the guest API is disabled
+   - incusd/storage: Take the image size hint from the project using the image
+   - incusd: Allow cancelling backups, image publishing and push mode migrations
+   - incusd/instance_console: Refuse websockets connecting after the session ended
+   - incusd/instance_exec: Kill the command when canceled while it was being started
+   - incusd/operations: Re-check the requestor of operations without a specific permission
+   - incusd/certificates: Refuse RSA keys larger than 8192bit
+   - incusd/daemon: Keep the PKI check of trust store entries for up to a minute
+   - incusd/auth/oidc: Only accept GET without a body on the OIDC callback
+   - incusd/util: Bound the signature checks caused by a client certificate chain
+   - incusd: Refuse oversized bearer tokens before parsing them
+   - incus-agent: Don't follow untrusted symlinks to share mount targets
+   - incus-agent: Don't follow untrusted symlinks to template targets
+   - incusd/instance/lxc: Don't follow untrusted symlinks to template targets
+   - incusd/forkfile: Change the attributes of open files through their handle
+   - incusd/instance_file: Only set owner and mode on files created by the request
+   - incus/file: Set owner and mode on the open file and never through a symlink
+   - incusd/forkmount: Resolve mount targets without following symlinks
+   - incusd/instancewriter: Track hard links by device and inode
+   - shared/idmap: Track hard links by device and inode
+   - incusd/backup: Keep the on-disk ACLs and capabilities in instance backups
+   - incus-agent: Create templated files as private
+   - incusd/images: Copy the token properties before adding the upload ones
+   - incusd/network: Don't treat path-like names as host interfaces
+   - incusd/device/disk: Load the pool when updating the dependent flag of an invalid device
+   - incusd/device/disk: Check the xattr size on initial copy
+   - incusd/firewall/drivers: Keep optimised DNAT ranges within the listen range
+   - incusd/instance/lxc: Refuse device mounts without a target path
+   - incusd/instance/qemu: Refuse an empty CPU pin set
+   - incusd/storage: Refuse null volume snapshots in the migration index header
+   - incusd/storage/drivers: Don't send unmount errors on the closed forkfile channel
+   - incusd/profiles: Check project restrictions before validating a new profile
+   - incusd/instance/qemu: Bound the CPU topology and the NIC queue count
+   - incusd/images: Refuse image requests without a source
+   - client/simplestreams: Limit image file downloads to the size from the index
+   - client: Only hash the returned part of simplestreams image files
+   - incus-user: Limit the concurrent connections per user
+   - incus-user: Don't hold the setup lock for users already set up
+   - incus-user: Keep existing devices of the default profile on initial configuration
+   - incus-user: Use the daemon socket found at startup for user setup
+   - incusd/cluster: Bring a restored member back online when some instances can't be restored
+   - incusd: Bound the database lookups of unauthenticated VM guest API requests
+   - incusd: Keep each requested event type only once
+   - incusd/images: Create each alias of a new image in its own transaction
+   - incusd/instance: Limit the OCI config to 1MiB
+   - incusd/console: Keep a single screenshot per instance and bound its retrieval
+   - incusd/instance: Bound the exec output and template listings
+   - incusd: Refuse YAML aliases in image metadata and backup configuration
+   - incusd: Don't build profile queries from the requested profile list
+   - incusd: Only replace the %d of a snapshot pattern
+   - incusd/storage: Load the users of custom volumes once per volume list
+   - internal/filter: Match abbreviated config keys without splitting or sorting
+   - internal/linux: Limit the total size of the extended attributes loaded from a file
+   - incusd: Parse the query string once per request
+   - incusd/auth/scriptlet: Convert the request details once per permission checker
+   - incusd/backup: Only write back the used sections of an imported backup.yaml
+   - incusd: Refuse tarballs with more than one backup index or metadata.yaml
+   - incusd/device/disk: Check the config data size before generating the agent drive
+   - incusd/device/disk: Bound the memory used by initial.copy
+   - incusd/device/disk: Only remove the entries a failed initial.copy created
+   - incusd/device/nic: Only check the validated NIC name for duplicates
+   - incusd: Read the dnsmasq leases without a line length limit
+   - incusd/device/tpm: Bound what gets read from the TPM state directory
+   - incusd/mirror: Limit the files seeded into a VM's run path
+   - incusd/dns: Send zone transfers as several DNS messages
+   - incusd/dns: Don't hold the server lock while writing answers
+   - incusd/dnsmasq: Keep leases with a non-MAC hardware address
+   - incusd/events: Limit the size of a listener's pending events
+   - incusd/firewall/nftables: Track combined ACL rule fragments in a map
+   - incusd/instance/drivers: Don't delete warnings when deleting a snapshot
+   - incusd/instance/lxc: Don't block on a FIFO at /run or at a template target
+   - incusd/instance/drivers: Diff the expanded config in linear time
+   - incusd/storage: Diff the config in linear time
+   - incusd/instance/lxc: Allocate the ID map next to the database write on update
+   - incusd/instance/qemu: Stop the NBD session outside of the shared lock
+   - incusd/instance/qemu: Limit the connections to an NBD session
+   - incusd/instance/qemu: Refuse a new NBD export of all disks during a migration
+   - incusd: Bound process command line reads
+   - shared/subprocess: Bound the command line read when matching a process
+   - incusd/instance/qemu: Limit the size of the agent certificates and only accept an EC client key
+   - incusd/instance/drivers: Check device name conflicts by prefix lookup
+   - incusd/instance/qmp: Connect outside of the global monitors lock
+   - incusd/instance/qmp: Skip oversized messages rather than end the monitor reader
+   - incusd/mirror: Run the initial sync outside of the global lock
+   - incusd/network/acl: Skip NICs without a host interface when reloading ACL users
+   - incusd/network/acl: Get the used_by of listed ACLs in a single pass
+   - incusd/network/address-set: Don't reload each ACL when looking for its users
+   - incusd/network/acl: Load the ACL and address set names once per validation
+   - incusd/network/address-set: Check usage before removing the address sets of an ACL from OVN
+   - incusd/network/address-set: Check members for overlaps as sorted intervals
+   - incusd/network/ovn: Read the parent's record rather than load the parent network on init
+   - incusd/network: Limit what a load balancer or forward expands to
+   - incusd/network/zone: Count networks of all projects as zone users
+   - incusd/response: Close the forwarded response body and follow the client's context
+   - incusd/storage: Include the project in the instance snapshot lock names
+   - incusd/storage/s3: Encode the ListObjectsV2 continuation token
+   - incusd/storage/s3: Bound and stream the object and multipart upload listings
+   - incusd/storage/s3: Release the object write lock before responding
+   - incusd/storage/s3: Check reserved object names on the cleaned key and cap metadata files
+   - shared/archive: Run the wrapper cleanup when the unpacker fails to start
+   - shared/idmap: Free the ACL qualifier after reading it
+   - shared/simplestreams: Skip versions listing an image file type more than once
+   - shared/simplestreams: Track seen aliases in a map
+   - incusd/project: Check default profile updates against the projects using them
+   - incusd/device: Refuse instance paths going through /proc process directories
+   - incusd/network/ovn: Require restricted.networks.subnets for external addresses in restricted projects
+   - incusd/device/nic_ovn: Require the network's default ACL action on NICs of networks with ACLs
+   - incusd/device/nic_routed: Only replace host routes left behind by stopped instances
+   - incusd/device: Limit routed and ipvlan NIC address lists in restricted projects
+   - incusd: Limit running compressors and drop stalled direct exports
+   - incusd/db: Report an expired transaction deadline as such
+   - incusd: Limit the number of config keys and devices per object
+   - incusd/instances: Add discarding dirty bitmaps as a repair action
+   - incusd/storage: Limit the size of migration header frames
+   - incusd: Filter the used_by of projects, address sets and network peers
+   - client/oci: Limit the size of the image copied from the registry
+   - shared/tls: Only trust the pinned server certificate
+   - incusd/util: Reject CA signed certificates when the CRL isn't current
+   - incus/remote: Always check the server certificate against the token
+   - incus-migrate: Only talk to the approved server certificate
+   - incus: Filter shell syntax out of completions
+   - incusd: Only accept the cluster joiner client type on the local socket
+   - incusd: Check edit access ahead of a clustered refresh
+   - incusd: Check access to the profiles and volumes attached by an instance move
+   - client: Apply the proxy function's headers to raw connections
+   - incusd: Record the requestor on the operation of a cluster copy
+   - incusd: Only accept changes from the server's own pages in browsers
+   - incusd/forksyscall: Run sched_setscheduler from within the caller's PID namespace
+   - incusd/project: Fix restricted.containers.interception=full
+   - incusd/forksyscall: Confine the intercepted mount.fuse like its caller
+   - incusd/storage: Validate custom volume snapshot names
+   - incusd/operations: Check the requestor on operations without resources
+   - incusd/instance: Only delete the dependent volumes created by a failed migration
+   - incusd: Check access to profiles and volumes attached through a backup import
+   - incusd/project: Forbid NIC VLAN options in restricted projects
+   - incus/file: Don't write through symlinks at names coming from the instance
+   - i18n: Update translation templates
+   - incusd/device/unix_hotplug: Pass all matching devices at start
+   - incusd/storage: Keep custom volumes in place while they are being read
+   - incusd/device/nic_bridged: Compare effective VLANs in the address conflict check
+   - Makefile: Pin bart to fix gobgp break
+   - Update gomod
+   - doc/rest-api: Refresh swagger YAML
+   - github: Build cowsql from source for the code tests
+  [/details]
+
+  # Documentation
+  The Incus documentation can be found at:
+  https://linuxcontainers.org/incus/docs/main/
+
+  # Packages
+  There are no official Incus packages as Incus upstream only releases regular release tarballs. The release tarball, client binaries and checksums can be found at: https://github.com/lxc/incus/releases/tag/v7.8.0
+
+  Below are some available options to get Incus up and running.
+
+  ## Installing the Incus server on Linux
+  Incus is available for most common Linux distributions. You'll find detailed installation instructions in our documentation.
+  https://linuxcontainers.org/incus/docs/main/installing/
+
+  ## Homebrew package for the Incus client
+  The client tool is available through HomeBrew for both Linux and MacOS.
+  https://formulae.brew.sh/formula/incus
+
+  ## Chocolatey package for the Incus client
+  The client tool is available through Chocolatey for Windows users.
+  https://community.chocolatey.org/packages/incus/7.8.0
+
+  ## Winget package for the Incus client
+  The client tool is also available through Winget for Windows users.
+  https://winstall.app/apps/LinuxContainers.Incus
+
+  # Support
+  Monthly feature releases are only supported up until the next release comes out. Users needing a longer support length and less frequent changes should consider using Incus 7.0 LTS instead.
+
+  Community support is provided at: https://discuss.linuxcontainers.org  
+  Commercial support is available through: https://zabbly.com/incus  
+  Bugs can be reported at: https://github.com/lxc/incus/issues
